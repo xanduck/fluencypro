@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="FluencyPro - Aprenda inglês com input compreensível" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FluencyPro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!--  SPLASH / ONBOARDING                   -->
+<!-- ══════════════════════════════════════ -->
+<div id="splash" class="splash active">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-logo">
+      <span class="logo-icon">◈</span>
+      <h1 class="logo-text">FluencyPro</h1>
+    </div>
+    <p class="splash-tagline">Input → Fluência</p>
+    <p class="splash-sub">Método de aquisição de linguagem natural</p>
+    <button class="btn-primary splash-btn" onclick="App.showHome()">Começar Agora</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  APP SHELL                             -->
+<!-- ══════════════════════════════════════ -->
+<div id="app" class="app hidden">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <button class="nav-back hidden" id="btnBack" onclick="App.goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="nav-logo">
+      <span class="logo-icon-sm">◈</span>
+      <span id="navTitle">FluencyPro</span>
+    </div>
+    <button class="nav-menu" onclick="App.toggleLibrary()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+  </nav>
+
+  <!-- ─── HOME SCREEN ─── -->
+  <section id="screenHome" class="screen active">
+    <div class="home-hero">
+      <h2 class="home-title">Cole seu texto<br/><em>em inglês</em></h2>
+      <p class="home-desc">Qualquer texto: artigos, podcasts transcritos, músicas, notícias. O FluencyPro transforma em sessão de estudo completa.</p>
+    </div>
+
+    <div class="input-card">
+      <label class="input-label">
+        <span>Texto em inglês</span>
+        <span id="charCount" class="char-count">0 chars</span>
+      </label>
+      <textarea
+        id="inputText"
+        class="main-textarea"
+        placeholder="Paste any English text here...&#10;&#10;Example: 'The best way to learn a language is through massive input. Reading and listening to content you enjoy...' "
+        rows="8"
+        oninput="App.onTextInput()"
+      ></textarea>
+
+      <div class="voice-settings">
+        <div class="setting-group">
+          <label class="setting-label">Sotaque</label>
+          <div class="segmented" id="accentToggle">
+            <button class="seg-btn active" data-accent="en-US" onclick="App.setAccent('en-US', this)">🇺🇸 US</button>
+            <button class="seg-btn" data-accent="en-GB" onclick="App.setAccent('en-GB', this)">🇬🇧 UK</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Velocidade</label>
+          <div class="speed-control">
+            <input type="range" id="globalSpeed" min="0.5" max="1.5" step="0.1" value="0.9" oninput="App.updateSpeedLabel(this)" />
+            <span id="speedLabel" class="speed-label">0.9×</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary process-btn" id="btnProcess" onclick="App.processText()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Processar Texto
+      </button>
+    </div>
+
+    <!-- LIBRARY PREVIEW -->
+    <div id="libraryPreview" class="library-preview hidden">
+      <div class="section-header">
+        <h3>Biblioteca</h3>
+        <button class="link-btn" onclick="App.toggleLibrary()">Ver tudo</button>
+      </div>
+      <div id="libraryCards" class="library-cards"></div>
+    </div>
+  </section>
+
+  <!-- ─── STUDY HUB ─── -->
+  <section id="screenHub" class="screen hidden">
+    <div class="study-header">
+      <div class="study-meta">
+        <h2 id="studyTitle" class="study-title">Sessão de Estudo</h2>
+        <div class="study-stats">
+          <span id="statSentences" class="stat">0 frases</span>
+          <span class="stat-dot">·</span>
+          <span id="statWords" class="stat">0 palavras</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar-track">
+          <div id="progressBar" class="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <span id="progressLabel" class="progress-label">0%</span>
+      </div>
+    </div>
+
+    <div class="mode-cards">
+      <button class="mode-card" onclick="App.startLineByLine()">
+        <div class="mode-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 10h16M4 14h10"/></svg>
+        </div>
+        <div class="mode-info">
+          <h3>Linha a Linha</h3>
+          <p>Frase por frase com tradução e áudio</p>
+        </div>
+        <svg class="mode-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <button class="mode-card" onclick="App.startFullText()">
+        <div class="mode-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        </div>
+        <div class="mode-info">
+          <h3>Texto + Áudio</h3>
+          <p>Leitura com narração sincronizada</p>
+        </div>
+        <svg class="mode-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="sentences-overview">
+      <div class="section-header">
+        <h3>Frases</h3>
+        <button class="link-btn" onclick="App.resetProgress()">Resetar progresso</button>
+      </div>
+      <div id="sentenceList" class="sentence-list"></div>
+    </div>
+
+    <button class="btn-secondary edit-btn" onclick="App.editText()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Editar Texto
+    </button>
+  </section>
+
+  <!-- ─── LINE BY LINE MODE ─── -->
+  <section id="screenLine" class="screen hidden">
+    <div class="lbl-header">
+      <div class="lbl-progress">
+        <span id="lblCurrent">1</span>
+        <span class="lbl-sep">/</span>
+        <span id="lblTotal">0</span>
+      </div>
+      <div class="lbl-progress-bar">
+        <div id="lblProgressFill" class="lbl-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="lbl-card" id="lblCard">
+      <div class="lbl-sentence-en" id="lblSentenceEn">—</div>
+
+      <button class="translate-toggle" id="btnToggleTranslation" onclick="App.toggleTranslation()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l4 4-4 4"/><path d="M12 6h7a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1v-3"/></svg>
+        Ver tradução
+      </button>
+      <div class="lbl-sentence-pt hidden" id="lblSentencePt">—</div>
+    </div>
+
+    <!-- Repeat counter display -->
+    <div class="repeat-display" id="repeatDisplay">
+      <span id="repeatCurrent">0</span><span class="repeat-sep">/</span><span id="repeatTarget">5</span> repetições
+    </div>
+
+    <!-- Controls -->
+    <div class="lbl-controls">
+      <button class="ctrl-btn ctrl-loop" id="btnLoop" onclick="App.toggleLoop()" title="Loop">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+      </button>
+
+      <button class="ctrl-btn ctrl-prev" onclick="App.prevSentence()" title="Anterior">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      </button>
+
+      <button class="ctrl-btn ctrl-play" id="btnPlay" onclick="App.togglePlay()">
+        <svg id="iconPlay" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="iconPause" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+
+      <button class="ctrl-btn ctrl-next" onclick="App.nextSentence()" title="Próxima">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <button class="ctrl-btn ctrl-done" id="btnDone" onclick="App.markDone()" title="Marcar concluída">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Repeat settings -->
+    <div class="repeat-settings">
+      <span class="repeat-label">Repetições:</span>
+      <div class="segmented">
+        <button class="seg-btn" data-reps="3" onclick="App.setRepeat(3, this)">3×</button>
+        <button class="seg-btn active" data-reps="5" onclick="App.setRepeat(5, this)">5×</button>
+        <button class="seg-btn" data-reps="10" onclick="App.setRepeat(10, this)">10×</button>
+        <button class="seg-btn" data-reps="0" onclick="App.setRepeat(0, this)">∞</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FULL TEXT MODE ─── -->
+  <section id="screenFull" class="screen hidden">
+    <div class="full-player">
+      <div class="full-player-controls">
+        <button class="player-btn" id="btnFullLoop" onclick="App.toggleFullLoop()" title="Loop">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+        </button>
+
+        <button class="player-btn player-prev" onclick="App.fullPrev()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        </button>
+
+        <button class="player-btn player-main" id="btnFullPlay" onclick="App.toggleFullPlay()">
+          <svg id="iconFullPlay" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg id="iconFullPause" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+
+        <button class="player-btn player-next" onclick="App.fullNext()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+
+        <div class="speed-pill" onclick="App.cycleSpeed()">
+          <span id="fullSpeedLabel">0.9×</span>
+        </div>
+      </div>
+
+      <div class="full-progress-track">
+        <div id="fullProgressFill" class="full-progress-fill" style="width:0%"></div>
+      </div>
+      <div class="full-progress-nums">
+        <span id="fullCurrentNum">0</span>
+        <span id="fullTotalNum">0</span>
+      </div>
+    </div>
+
+    <div id="fullTextContainer" class="full-text-container"></div>
+  </section>
+
+  <!-- ─── LIBRARY DRAWER ─── -->
+  <div id="libraryDrawer" class="library-drawer hidden">
+    <div class="drawer-header">
+      <h3>Biblioteca</h3>
+      <button onclick="App.toggleLibrary()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="drawerContent" class="drawer-content"></div>
+  </div>
+  <div id="drawerOverlay" class="drawer-overlay hidden" onclick="App.toggleLibrary()"></div>
+
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
